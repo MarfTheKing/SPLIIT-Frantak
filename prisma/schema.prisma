@@ -141,3 +141,35 @@ enum ActivityType {
   SCHEDULE_GROUP_DELETION
   RESTORE_GROUP
 }
+
+// --- MCP server (vlastní rozšíření forku) ---
+// Návrhy změn, které připraví Claude přes MCP. Nic se nezapíše do výdajů,
+// dokud návrh někdo nepotvrdí nástrojem confirm_proposal.
+model McpProposal {
+  id        String            @id
+  groupId   String
+  kind      McpProposalKind
+  summary   String
+  // { ops: [{ op: 'create' | 'update' | 'delete', expenseId?, values? }] }
+  payload   Json
+  status    McpProposalStatus @default(PENDING)
+  error     String?
+  createdAt DateTime          @default(now())
+  expiresAt DateTime
+
+  @@index([groupId, status])
+}
+
+enum McpProposalKind {
+  CREATE
+  UPDATE
+  DELETE
+  REIMBURSEMENT
+}
+
+enum McpProposalStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  EXPIRED
+}
